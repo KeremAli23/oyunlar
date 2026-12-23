@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Meyve Hedef Avı - KeremAli</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: rgba(134, 239, 172, 0.45);
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(180deg, #1b3b5a 0%, #0e1e30 100%);
+      font-family: Arial, Helvetica, sans-serif;
+      color: #f8fafc;
+    }
+    .app {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(8px, 1.8vw, 14px);
+      gap: clamp(6px, 1.2vw, 10px);
+    }
+    .target-banner {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      background: rgba(15, 23, 42, 0.94);
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      border-radius: 16px;
+      padding: clamp(8px, 1.5vw, 12px) clamp(12px, 2.5vw, 22px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 10;
+    }
+    .target-banner-title {
+      font-size: clamp(14px, 2.4vw, 20px);
+      font-weight: 900;
+      color: #e2e8f0;
+    }
+    .target-big-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(30, 41, 59, 0.96);
+      border: 2px solid #ffffff;
+      border-radius: 999px;
+      padding: 6px 22px;
+      font-size: clamp(22px, 4.4vw, 36px);
+      font-weight: 900;
+      color: #ffffff;
+    }
+    .target-big-dot {
+      width: clamp(24px, 4vw, 36px);
+      height: clamp(24px, 4vw, 36px);
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      flex-shrink: 0;
+    }
+    .hud {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(6px, 1.2vw, 10px);
+      z-index: 10;
+    }
+    .hud-box {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      padding: clamp(6px, 1vw, 10px) clamp(6px, 1.2vw, 12px);
+      text-align: center;
+      min-width: 0;
+    }
+    .hud-label {
+      font-size: clamp(11px, 1.7vw, 14px);
+      font-weight: bold;
+      color: #cbd5e1;
+    }
+    .hud-val {
+      font-size: clamp(17px, 3vw, 25px);
+      font-weight: 900;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .arena-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid rgba(125, 211, 252, 0.28);
+      background: #13293d;
+    }
+    #game-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+    .top-bar-actions {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    button {
+      cursor: pointer;
+      user-select: none;
+    }
+    .top-mini-btn {
+      background: rgba(15, 23, 42, 0.94);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-size: clamp(12px, 2vw, 15px);
+      font-weight: bold;
+    }
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 9999;
+      background: rgba(8, 15, 24, 0.95);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(8px, 2vw, 18px);
+      overflow-y: auto;
+    }
+    .modal {
+      width: 100%;
+      max-width: 600px;
+      background: #172738;
+      border: 2px solid #4ade80;
+      border-radius: 20px;
+      padding: clamp(16px, 3vw, 26px);
+      text-align: center;
+    }
+    .modal.wide-panel {
+      max-width: 920px;
+    }
+    .modal h1, .modal h2 {
+      margin: 0 0 8px;
+      color: #ffffff;
+      font-weight: 900;
+    }
+    .modal h1 { font-size: clamp(24px, 4.5vw, 34px); }
+    .modal h2 { font-size: clamp(24px, 4.2vw, 34px); }
+    .modal p {
+      margin: 0 0 14px;
+      font-size: clamp(15px, 2.3vw, 19px);
+      color: #e2e8f0;
+      line-height: 1.45;
+      word-break: normal;
+      overflow-wrap: normal;
+      white-space: normal;
+    }
+    .choice-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .choice-btn {
+      flex: 1;
+      min-height: 62px;
+      padding: 12px 10px;
+      border-radius: 14px;
+      border: 2px solid #86efac;
+      background: #1e4637;
+      color: #ffffff;
+      font-size: clamp(17px, 3.2vw, 21px);
+      font-weight: 900;
+    }
+    .choice-btn:hover {
+      background: #255945;
+    }
+    .choice-btn:active {
+      background: #22c55e;
+      color: #052e16;
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .sec-btn {
+      min-height: 52px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2px solid #fde047;
+      background: #713f12;
+      color: #ffffff;
+      font-size: clamp(14px, 2.4vw, 17px);
+      font-weight: 900;
+    }
+    .sec-btn.purple {
+      border-color: #d8b4fe;
+      background: #4c1d95;
+    }
+    .retry-btn {
+      width: 100%;
+      min-height: 60px;
+      padding: 14px 20px;
+      border-radius: 14px;
+      border: 2px solid #4ade80;
+      background: #15803d;
+      color: #ffffff;
+      font-size: clamp(18px, 2.8vw, 24px);
+      font-weight: 900;
+      margin-top: 10px;
+    }
+    .final-stats {
+      background: rgba(15, 23, 42, 0.85);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      font-size: clamp(15px, 2.6vw, 19px);
+      line-height: 1.85;
+      color: #f8fafc;
+    }
+    .horizontal-list {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(10px, 1.6vw, 14px);
+      text-align: left;
+      margin-bottom: 16px;
+    }
+    .item-card-horiz {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      border-radius: 16px;
+      padding: clamp(12px, 2vw, 18px);
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(12px, 2vw, 18px);
+    }
+    .item-main-horiz {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: clamp(12px, 2vw, 18px);
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .fruit-art-canvas {
+      width: clamp(70px, 10vw, 100px);
+      height: clamp(70px, 10vw, 100px);
+      flex-shrink: 0;
+      border-radius: 16px;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+    }
+    .item-text-horiz {
+      flex: 1 1 auto;
+      min-width: 0;
+      word-break: normal;
+      overflow-wrap: normal;
+      white-space: normal;
+    }
+    .item-title {
+      font-weight: 900;
+      font-size: clamp(17px, 2.4vw, 22px);
+      color: #ffffff;
+      line-height: 1.3;
+      word-break: normal;
+      overflow-wrap: normal;
+      white-space: normal;
+    }
+    .item-desc {
+      font-size: clamp(14px, 1.9vw, 17px);
+      color: #cbd5e1;
+      margin-top: 4px;
+      line-height: 1.4;
+      word-break: normal;
+      overflow-wrap: normal;
+      white-space: normal;
+    }
+    .action-chip {
+      border: none;
+      border-radius: 12px;
+      padding: clamp(11px, 1.6vw, 15px) clamp(14px, 2.2vw, 22px);
+      font-weight: 900;
+      font-size: clamp(15px, 2.1vw, 19px);
+      white-space: nowrap;
+      flex-shrink: 0;
+      color: #052e16;
+      background: #4ade80;
+    }
+    .action-chip:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      background: #64748b;
+      color: #e2e8f0;
+    }
+    .action-chip.claimed {
+      background: #38bdf8;
+      color: #082f49;
+    }
+    .bank-pill {
+      display: inline-block;
+      background: rgba(250, 204, 21, 0.18);
+      border: 2px solid #fde047;
+      color: #fde047;
+      border-radius: 999px;
+      padding: 8px 22px;
+      font-weight: 900;
+      font-size: clamp(16px, 2.6vw, 22px);
+      margin-bottom: 14px;
+    }
+    @media (max-width: 560px) {
+      .item-card-horiz {
+        flex-wrap: wrap;
+      }
+      .action-chip {
+        width: 100%;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="target-banner">
+      <span class="target-banner-title">HEDEF RENK:</span>
+      <span class="target-big-badge" id="target-badge">
+        <span class="target-big-dot" id="target-dot"></span>
+        <span id="target-name">Kırmızı</span>
+      </span>
+    </div>
+
+    <div class="hud">
+      <div class="hud-box">
+        <div class="hud-label">SÜRE</div>
+        <div class="hud-val" id="time-left">30s</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label">SEVİYE</div>
+        <div class="hud-val" id="level-val">1</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label">MAÇ PUANI</div>
+        <div class="hud-val" id="score-val">0</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label">KASA PUAN</div>
+        <div class="hud-val" id="bank-val">0</div>
+      </div>
+    </div>
+
+    <div class="arena-wrap" id="arena-wrap">
+      <div class="top-bar-actions">
+        <button type="button" class="top-mini-btn" id="btn-sound-toggle" onclick="window.gameApp.toggleSound()">Ses: Açık</button>
+        <button type="button" class="top-mini-btn" id="btn-top-rewards" onclick="window.gameApp.openPanel('rewards')">Ödüller</button>
+        <button type="button" class="top-mini-btn" id="btn-top-shop" onclick="window.gameApp.openPanel('shop')">Mağaza</button>
+        <button type="button" class="top-mini-btn" id="btn-top-device" onclick="window.gameApp.openDevicePicker()">Cihaz Seç</button>
+      </div>
+      <canvas id="game-canvas"></canvas>
+    </div>
+  </div>
+
+  <!-- Cihaz Seçim Ekranı -->
+  <div class="overlay" id="device-overlay" style="display: flex;">
+    <div class="modal">
+      <h1>Meyve Hedef Avı</h1>
+      <p>Büyük hedef renkteki meyvelere süre bitmeden tıkla/dokun. Nadir meyveler daha fazla puan verir; seviye ödülleri ve mağazadaki yükseltmeler/özel meyvelerle puanını büyüt.</p>
+      <div class="bank-pill">Kasa Puanın: <span id="start-bank">0</span></div>
+      <div class="choice-row">
+        <button type="button" class="choice-btn" id="pick-mobile" onclick="window.gameApp.startGame(true)">Mobil</button>
+        <button type="button" class="choice-btn" id="pick-pc" onclick="window.gameApp.startGame(false)">Bilgisayar</button>
+      </div>
+      <div class="menu-grid">
+        <button type="button" class="sec-btn" id="start-rewards" onclick="window.gameApp.openPanel('rewards')">Seviye Ödülleri</button>
+        <button type="button" class="sec-btn purple" id="start-shop" onclick="window.gameApp.openPanel('shop')">Mağaza</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Maç Bitti Özeti Menüsü -->
+  <div class="overlay" id="gameover-overlay">
+    <div class="modal">
+      <h1>Maç Bitti!</h1>
+      <div class="final-stats">
+        <div>Bu Maç Topladığın Puan: <strong id="final-score">0</strong></div>
+        <div>Kasadaki Toplam Puanın: <strong id="final-bank">0</strong></div>
+        <div>Ulaştığın Seviye: <strong id="final-level">1</strong></div>
+        <div>En Yüksek Maç Puanı: <strong id="final-best">0</strong></div>
+      </div>
+      <div class="menu-grid">
+        <button type="button" class="sec-btn" id="over-rewards" onclick="window.gameApp.openPanel('rewards')">Ödüller</button>
+        <button type="button" class="sec-btn purple" id="over-shop" onclick="window.gameApp.openPanel('shop')">Mağaza</button>
+      </div>
+      <button type="button" class="retry-btn" id="over-retry" onclick="window.gameApp.retryMatch()">Yeni Maç Başlat</button>
+    </div>
+  </div>
+
+  <!-- Yatay Ödüller Menüsü -->
+  <div class="overlay" id="rewards-overlay">
+    <div class="modal wide-panel">
+      <h2>Seviye Ödülleri</h2>
+      <p>Seviye atladıkça ödüller açılır. Ulaştığın En Yüksek Seviye: <strong id="rewards-level">1</strong></p>
+      <div class="bank-pill">Kasa Puanın: <span id="rewards-bank">0</span></div>
+      <div class="horizontal-list" id="rewards-list"></div>
+      <button type="button" class="retry-btn" id="close-rewards" onclick="window.gameApp.closePanel()">Geri Dön</button>
+    </div>
+  </div>
+
+  <!-- Yatay Mağaza Menüsü -->
+  <div class="overlay" id="shop-overlay">
+    <div class="modal wide-panel">
+      <h2>Mağaza</h2>
+      <p>Meyve puanı ve süre yükseltmeleri al; ayrıca düşük şansla çıkan ama çok yüksek puan veren nadir meyveleri aç.</p>
+      <div class="bank-pill">Kasa Puanın: <span id="shop-bank">0</span></div>
+      <div class="horizontal-list" id="shop-list"></div>
+      <button type="button" class="retry-btn" id="close-shop" onclick="window.gameApp.closePanel()">Geri Dön</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var ALL_FRUITS = [
+        { id: "apple", shape: "apple", name: "Elma", colorName: "Kırmızı", rarityLabel: "Sık Çıkan", dark: "#991b1b", mid: "#dc2626", light: "#fca5a5", leaf: "#16a34a", basePts: 10, spawnWeight: 32, unlockedDefault: true },
+        { id: "lemon", shape: "lemon", name: "Limon", colorName: "Sarı", rarityLabel: "Sık Çıkan", dark: "#a16207", mid: "#eab308", light: "#fef08a", leaf: "#16a34a", basePts: 12, spawnWeight: 28, unlockedDefault: true },
+        { id: "lime", shape: "lemon", name: "Misket Limon", colorName: "Yeşil", rarityLabel: "Az Bulunan", dark: "#166534", mid: "#22c55e", light: "#bbf7d0", leaf: "#15803d", basePts: 18, spawnWeight: 18, unlockedDefault: true },
+        { id: "grape", shape: "grape", name: "Üzüm", colorName: "Mor", rarityLabel: "Nadir", dark: "#581c87", mid: "#9333ea", light: "#e9d5ff", leaf: "#22c55e", basePts: 26, spawnWeight: 11, unlockedDefault: true },
+        { id: "strawberry", shape: "strawberry", name: "Çilek", colorName: "Kırmızı", rarityLabel: "Nadir", dark: "#9f1239", mid: "#f43f5e", light: "#fecdd3", leaf: "#16a34a", basePts: 30, spawnWeight: 9, unlockedDefault: true },
+        { id: "dragonfruit", shape: "dragon", name: "Ejder Meyvesi", colorName: "Mor", rarityLabel: "Çok Nadir", dark: "#701a75", mid: "#d946ef", light: "#f5d0fe", leaf: "#22c55e", basePts: 85, spawnWeight: 3, shopCost: 220 },
+        { id: "starfruit", shape: "star", name: "Yıldız Meyvesi", colorName: "Sarı", rarityLabel: "Efsane Nadir", dark: "#b45309", mid: "#facc15", light: "#fef9c3", leaf: "#16a34a", basePts: 130, spawnWeight: 2, shopCost: 380 },
+        { id: "golden_apple", shape: "apple", name: "Altın Elma", colorName: "Kırmızı", rarityLabel: "Mistik Nadir", dark: "#b45309", mid: "#f59e0b", light: "#fef3c7", leaf: "#4ade80", basePts: 200, spawnWeight: 1.5, shopCost: 600 }
+      ];
+
+      var LEVEL_REWARDS = [
+        { id: "rw_lv2", reqLevel: 2, badgeText: "SV.2", badgeBg: "#38bdf8", title: "Seviye 2 Ödülü: +60 Kasa Puanı", desc: "2. seviyeye ulaşınca kasana +60 puan eklenir.", rewardBank: 60 },
+        { id: "rw_lv3", reqLevel: 3, badgeText: "+5 P", badgeBg: "#4ade80", title: "Seviye 3 Ödülü: +5 Meyve Puanı", desc: "Yakalanan meyvelerin puanını kalıcı +5 artırır.", extraFruitPts: 5 },
+        { id: "rw_lv5", reqLevel: 5, badgeText: "+3s", badgeBg: "#facc15", title: "Seviye 5 Ödülü: +150 Kasa Puanı & +3s Süre", desc: "150 puan ve maçlara +3 saniye verir.", rewardBank: 150, extraTime: 3 },
+        { id: "rw_lv7", reqLevel: 7, badgeText: "+300", badgeBg: "#c084fc", title: "Seviye 7 Ödülü: +300 Kasa Puanı", desc: "7. seviyeye ulaşınca +300 puan verir.", rewardBank: 300 }
+      ];
+
+      var SHOP_UPGRADES = [
+        { id: "up_fruit_pts", title: "Meyve Puanı Artırma (+8 Puan)", desc: "Her meyvenin verdiği puanı kalıcı +8 artırır.", baseCost: 80, stepCost: 70 },
+        { id: "up_time", title: "Süre Artırma (+4 Saniye)", desc: "Maç süresini +4 saniye uzatır.", baseCost: 95, stepCost: 85 }
+      ];
+
+      var saveData = {
+        bankPoints: 0,
+        bestMatchScore: 0,
+        maxReachedLevel: 1,
+        claimedRewards: [],
+        unlockedFruits: ["apple", "lemon", "lime", "grape", "strawberry"],
+        fruitPtsLevel: 0,
+        timeLevel: 0,
+        soundEnabled: true
+      };
+
+      try {
+        var raw = window.localStorage.getItem("keremali_meyve_av_v14");
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            if (typeof parsed.bankPoints === "number") saveData.bankPoints = parsed.bankPoints;
+            if (typeof parsed.bestMatchScore === "number") saveData.bestMatchScore = parsed.bestMatchScore;
+            if (typeof parsed.maxReachedLevel === "number") saveData.maxReachedLevel = parsed.maxReachedLevel;
+            if (Array.isArray(parsed.claimedRewards)) saveData.claimedRewards = parsed.claimedRewards;
+            if (Array.isArray(parsed.unlockedFruits)) saveData.unlockedFruits = parsed.unlockedFruits;
+            if (typeof parsed.fruitPtsLevel === "number") saveData.fruitPtsLevel = parsed.fruitPtsLevel;
+            if (typeof parsed.timeLevel === "number") saveData.timeLevel = parsed.timeLevel;
+            if (typeof parsed.soundEnabled === "boolean") saveData.soundEnabled = parsed.soundEnabled;
+          }
+        }
+      } catch (e) {}
+
+      function persistSave() {
+        try {
+          window.localStorage.setItem("keremali_meyve_av_v14", JSON.stringify(saveData));
+        } catch (e) {}
+      }
+
+      var audioCtx = null;
+      function playTone(freq, duration, type, volume, slideFreq) {
+        if (!saveData.soundEnabled) return;
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          var now = audioCtx.currentTime;
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = type || "sine";
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideFreq), now + duration);
+          gain.gain.setValueAtTime(volume || 0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {}
+      }
+
+      function sfxGood() { playTone(560, 0.11, "triangle", 0.16, 880); }
+      function sfxBad() { playTone(210, 0.16, "sawtooth", 0.12, 120); }
+      function sfxLevel() {
+        playTone(523, 0.1, "triangle", 0.16);
+        setTimeout(function () { playTone(659, 0.1, "triangle", 0.16); }, 90);
+        setTimeout(function () { playTone(784, 0.18, "triangle", 0.18); }, 180);
+      }
+      function sfxBuy() {
+        playTone(660, 0.1, "sine", 0.16, 990);
+        setTimeout(function () { playTone(880, 0.14, "sine", 0.16, 1200); }, 100);
+      }
+
+      var OVERLAY_IDS = ["device-overlay", "gameover-overlay", "rewards-overlay", "shop-overlay"];
+      function showScreen(activeId) {
+        for (var i = 0; i < OVERLAY_IDS.length; i++) {
+          var el = document.getElementById(OVERLAY_IDS[i]);
+          if (el) el.style.display = (OVERLAY_IDS[i] === activeId) ? "flex" : "none";
+        }
+      }
+
+      var canvas = document.getElementById("game-canvas");
+      var ctx = canvas && canvas.getContext ? canvas.getContext("2d") : null;
+      var arenaWrap = document.getElementById("arena-wrap");
+
+      var isMobileMode = false;
+      var viewW = 800;
+      var viewH = 500;
+      var dpr = 1;
+
+      var gameRunning = false;
+      var pausedForPanel = false;
+      var score = 0;
+      var level = 1;
+      var timeLeft = 30;
+      var targetColorName = "Kırmızı";
+      var targetColorSwatch = "#dc2626";
+      var targetColorLight = "#fca5a5";
+      var targetStreak = 0;
+
+      var fruits = [];
+      var popups = [];
+      var spawnTimer = 0;
+      var lastTs = 0;
+
+      function getAvailableFruits() {
+        return ALL_FRUITS.filter(function (f) {
+          return f.unlockedDefault || saveData.unlockedFruits.indexOf(f.id) !== -1;
+        });
+      }
+
+      function getRewardFruitPtsBonus() {
+        var b = 0;
+        for (var i = 0; i < LEVEL_REWARDS.length; i++) {
+          if (LEVEL_REWARDS[i].extraFruitPts && saveData.claimedRewards.indexOf(LEVEL_REWARDS[i].id) !== -1) {
+            b += LEVEL_REWARDS[i].extraFruitPts;
+          }
+        }
+        return b;
+      }
+
+      function getRewardExtraTime() {
+        var b = 0;
+        for (var i = 0; i < LEVEL_REWARDS.length; i++) {
+          if (LEVEL_REWARDS[i].extraTime && saveData.claimedRewards.indexOf(LEVEL_REWARDS[i].id) !== -1) {
+            b += LEVEL_REWARDS[i].extraTime;
+          }
+        }
+        return b;
+      }
+
+      function getInitialMatchDuration() {
+        return 30 + (saveData.timeLevel || 0) * 4 + getRewardExtraTime();
+      }
+
+      function resizeArena() {
+        try {
+          if (!arenaWrap || !canvas || !ctx) return;
+          var rect = arenaWrap.getBoundingClientRect();
+          viewW = rect.width > 40 ? Math.floor(rect.width) : Math.max(260, (window.innerWidth || 360) - 24);
+          viewH = rect.height > 40 ? Math.floor(rect.height) : Math.max(220, (window.innerHeight || 640) - 185);
+          dpr = Math.min(2, window.devicePixelRatio || 1);
+          canvas.width = Math.max(1, Math.round(viewW * dpr));
+          canvas.height = Math.max(1, Math.round(viewH * dpr));
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        } catch (e) {}
+      }
+
+      window.addEventListener("resize", resizeArena);
+
+      function getColorPoolForLevel() {
+        var avail = getAvailableFruits();
+        var map = {};
+        for (var i = 0; i < avail.length; i++) {
+          var fr = avail[i];
+          if (!map[fr.colorName]) map[fr.colorName] = { colorName: fr.colorName, mid: fr.mid, light: fr.light };
+        }
+        var colors = Object.keys(map).map(function (k) { return map[k]; });
+        var limit = level === 1 ? 2 : (level === 2 ? 3 : colors.length);
+        return colors.slice(0, Math.max(2, Math.min(colors.length, limit)));
+      }
+
+      function pickNewTargetColor() {
+        var pool = getColorPoolForLevel();
+        var candidates = pool.filter(function (c) { return c.colorName !== targetColorName; });
+        var list = candidates.length > 0 ? candidates : pool;
+        var chosen = list[Math.floor(Math.random() * list.length)];
+        targetColorName = chosen.colorName;
+        targetColorSwatch = chosen.mid;
+        targetColorLight = chosen.light;
+        targetStreak = 0;
+        updateHud();
+      }
+
+      function updateHud() {
+        var tn = document.getElementById("target-name");
+        var td = document.getElementById("target-dot");
+        var tb = document.getElementById("target-badge");
+        var tl = document.getElementById("time-left");
+        var lv = document.getElementById("level-val");
+        var sc = document.getElementById("score-val");
+        var bk = document.getElementById("bank-val");
+        var sb = document.getElementById("start-bank");
+        var sBtn = document.getElementById("btn-sound-toggle");
+
+        if (tn) tn.textContent = targetColorName;
+        if (td) td.style.background = targetColorSwatch;
+        if (tb) tb.style.borderColor = targetColorLight;
+        if (tl) tl.textContent = Math.max(0, Math.ceil(timeLeft)) + "s";
+        if (lv) lv.textContent = level;
+        if (sc) sc.textContent = score;
+        if (bk) bk.textContent = saveData.bankPoints;
+        if (sb) sb.textContent = saveData.bankPoints;
+        if (sBtn) sBtn.textContent = saveData.soundEnabled ? "Ses: Açık" : "Ses: Kapalı";
+      }
+
+      function toggleSound() {
+        saveData.soundEnabled = !saveData.soundEnabled;
+        persistSave();
+        updateHud();
+        if (saveData.soundEnabled) sfxGood();
+      }
+
+      function drawFruitShapeToContext(targetCtx, f, cx, cy, r) {
+        if (!targetCtx) return;
+        var safeR = Math.max(4, r || 20);
+        targetCtx.save();
+        targetCtx.translate(cx, cy);
+        targetCtx.rotate(f.rot || 0);
+
+        var r0 = Math.max(1, safeR * 0.1);
+        var r1 = Math.max(r0 + 1, safeR * 1.05);
+        var grad = targetCtx.createRadialGradient(-safeR * 0.3, -safeR * 0.3, r0, 0, 0, r1);
+        grad.addColorStop(0, f.light);
+        grad.addColorStop(0.5, f.mid);
+        grad.addColorStop(1, f.dark);
+        targetCtx.fillStyle = grad;
+
+        if (f.shape === "lemon") {
+          targetCtx.beginPath();
+          targetCtx.ellipse(0, 0, safeR * 1.02, safeR * 0.72, 0, 0, Math.PI * 2);
+          targetCtx.fill();
+        } else if (f.shape === "strawberry") {
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, -safeR * 0.75);
+          targetCtx.bezierCurveTo(safeR * 0.95, -safeR * 0.75, safeR * 0.85, safeR * 0.35, 0, safeR * 0.95);
+          targetCtx.bezierCurveTo(-safeR * 0.85, safeR * 0.35, -safeR * 0.95, -safeR * 0.75, 0, -safeR * 0.75);
+          targetCtx.closePath();
+          targetCtx.fill();
+        } else if (f.shape === "grape") {
+          var dots = [[-0.35, -0.35], [0, -0.35], [0.35, -0.35], [-0.2, -0.02], [0.2, -0.02], [0, 0.32]];
+          for (var g = 0; g < dots.length; g++) {
+            targetCtx.beginPath();
+            targetCtx.arc(dots[g][0] * safeR, dots[g][1] * safeR, Math.max(1, safeR * 0.36), 0, Math.PI * 2);
+            targetCtx.fill();
+          }
+        } else if (f.shape === "star") {
+          targetCtx.beginPath();
+          for (var st = 0; st < 10; st++) {
+            var ang = (st * Math.PI) / 5 - Math.PI / 2;
+            var rad = st % 2 === 0 ? safeR * 0.98 : safeR * 0.44;
+            var sx = Math.cos(ang) * rad;
+            var sy = Math.sin(ang) * rad;
+            if (st === 0) targetCtx.moveTo(sx, sy);
+            else targetCtx.lineTo(sx, sy);
+          }
+          targetCtx.closePath();
+          targetCtx.fill();
+        } else if (f.shape === "dragon") {
+          targetCtx.beginPath();
+          targetCtx.ellipse(0, safeR * 0.05, safeR * 0.78, safeR * 0.92, 0, 0, Math.PI * 2);
+          targetCtx.fill();
+        } else {
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, -safeR * 0.74);
+          targetCtx.bezierCurveTo(safeR * 0.92, -safeR * 0.92, safeR * 1.08, safeR * 0.15, safeR * 0.62, safeR * 0.76);
+          targetCtx.bezierCurveTo(safeR * 0.26, safeR * 1.0, -safeR * 0.26, safeR * 1.0, -safeR * 0.62, safeR * 0.76);
+          targetCtx.bezierCurveTo(-safeR * 1.08, safeR * 0.15, -safeR * 0.92, -safeR * 0.92, 0, -safeR * 0.74);
+          targetCtx.closePath();
+          targetCtx.fill();
+        }
+
+        targetCtx.strokeStyle = "#5c3a21";
+        targetCtx.lineWidth = Math.max(2, safeR * 0.085);
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, -safeR * 0.68);
+        targetCtx.lineTo(safeR * 0.12, -safeR * 1.05);
+        targetCtx.stroke();
+
+        targetCtx.fillStyle = f.leaf;
+        targetCtx.beginPath();
+        targetCtx.ellipse(safeR * 0.32, -safeR * 0.88, Math.max(1, safeR * 0.3), Math.max(1, safeR * 0.14), -0.35, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        targetCtx.restore();
+      }
+
+      function createFruitPreviewCanvas(fruitObj) {
+        var c = document.createElement("canvas");
+        c.width = 180;
+        c.height = 180;
+        c.className = "fruit-art-canvas";
+        var pCtx = c.getContext("2d");
+        if (pCtx) {
+          pCtx.scale(2, 2);
+          drawFruitShapeToContext(pCtx, fruitObj, 45, 49, 30);
+        }
+        return c;
+      }
+
+      function createBadgePreviewCanvas(label, bgColor) {
+        var c = document.createElement("canvas");
+        c.width = 180;
+        c.height = 180;
+        c.className = "fruit-art-canvas";
+        var pCtx = c.getContext("2d");
+        if (pCtx) {
+          pCtx.save();
+          pCtx.scale(2, 2);
+          pCtx.fillStyle = bgColor || "#38bdf8";
+          pCtx.beginPath();
+          pCtx.arc(45, 45, 30, 0, Math.PI * 2);
+          pCtx.fill();
+          pCtx.lineWidth = 3;
+          pCtx.strokeStyle = "#ffffff";
+          pCtx.stroke();
+          pCtx.fillStyle = "#0f172a";
+          pCtx.font = "900 18px Arial";
+          pCtx.textAlign = "center";
+          pCtx.textBaseline = "middle";
+          pCtx.fillText(label, 45, 46);
+          pCtx.restore();
+        }
+        return c;
+      }
+
+      function renderRewardsPanel() {
+        var listEl = document.getElementById("rewards-list");
+        var lvEl = document.getElementById("rewards-level");
+        var bkEl = document.getElementById("rewards-bank");
+        var currentLv = Math.max(level, saveData.maxReachedLevel || 1);
+        if (lvEl) lvEl.textContent = currentLv;
+        if (bkEl) bkEl.textContent = saveData.bankPoints;
+        if (!listEl) return;
+
+        listEl.innerHTML = "";
+        for (var i = 0; i < LEVEL_REWARDS.length; i++) {
+          var rw = LEVEL_REWARDS[i];
+          var unlocked = currentLv >= rw.reqLevel;
+          var claimed = saveData.claimedRewards.indexOf(rw.id) !== -1;
+
+          var row = document.createElement("div");
+          row.className = "item-card-horiz";
+
+          var main = document.createElement("div");
+          main.className = "item-main-horiz";
+          main.appendChild(createBadgePreviewCanvas(rw.badgeText, rw.badgeBg));
+
+          var info = document.createElement("div");
+          info.className = "item-text-horiz";
+          info.innerHTML = "<div class='item-title'>" + rw.title + "</div><div class='item-desc'>" + rw.desc + "</div>";
+          main.appendChild(info);
+
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "action-chip" + (claimed ? " claimed" : "");
+          btn.textContent = claimed ? "Alındı" : (!unlocked ? "Seviye " + rw.reqLevel : "Ödülü Al");
+          btn.disabled = claimed || !unlocked;
+
+          (function (rewardItem) {
+            btn.onclick = function () {
+              if (saveData.claimedRewards.indexOf(rewardItem.id) !== -1) return;
+              saveData.claimedRewards.push(rewardItem.id);
+              if (rewardItem.rewardBank) saveData.bankPoints += rewardItem.rewardBank;
+              persistSave();
+              sfxBuy();
+              updateHud();
+              renderRewardsPanel();
+            };
+          })(rw);
+
+          row.appendChild(main);
+          row.appendChild(btn);
+          listEl.appendChild(row);
+        }
+      }
+
+      function renderShopPanel() {
+        var listEl = document.getElementById("shop-list");
+        var bkEl = document.getElementById("shop-bank");
+        if (bkEl) bkEl.textContent = saveData.bankPoints;
+        if (!listEl) return;
+
+        listEl.innerHTML = "";
+
+        for (var u = 0; u < SHOP_UPGRADES.length; u++) {
+          var up = SHOP_UPGRADES[u];
+          var curLv = up.id === "up_fruit_pts" ? (saveData.fruitPtsLevel || 0) : (saveData.timeLevel || 0);
+          var cost = up.baseCost + curLv * up.stepCost;
+
+          var rowUp = document.createElement("div");
+          rowUp.className = "item-card-horiz";
+
+          var mainUp = document.createElement("div");
+          mainUp.className = "item-main-horiz";
+          mainUp.appendChild(createBadgePreviewCanvas(up.id === "up_time" ? "+4s" : "+8P", up.id === "up_time" ? "#38bdf8" : "#facc15"));
+
+          var infoUp = document.createElement("div");
+          infoUp.className = "item-text-horiz";
+          infoUp.innerHTML = "<div class='item-title'>" + up.title + " (Sv." + curLv + ")</div><div class='item-desc'>" + up.desc + "</div>";
+          mainUp.appendChild(infoUp);
+
+          var btnUp = document.createElement("button");
+          btnUp.type = "button";
+          btnUp.className = "action-chip";
+          btnUp.textContent = cost + " Puan";
+          btnUp.disabled = saveData.bankPoints < cost;
+
+          (function (upgradeObj, upgradeCost) {
+            btnUp.onclick = function () {
+              if (saveData.bankPoints < upgradeCost) return;
+              saveData.bankPoints -= upgradeCost;
+              if (upgradeObj.id === "up_fruit_pts") saveData.fruitPtsLevel = (saveData.fruitPtsLevel || 0) + 1;
+              if (upgradeObj.id === "up_time") saveData.timeLevel = (saveData.timeLevel || 0) + 1;
+              persistSave();
+              sfxBuy();
+              updateHud();
+              renderShopPanel();
+            };
+          })(up, cost);
+
+          rowUp.appendChild(mainUp);
+          rowUp.appendChild(btnUp);
+          listEl.appendChild(rowUp);
+        }
+
+        for (var f = 0; f < ALL_FRUITS.length; f++) {
+          var fr = ALL_FRUITS[f];
+          if (!fr.shopCost) continue;
+          var owned = saveData.unlockedFruits.indexOf(fr.id) !== -1;
+
+          var rowFr = document.createElement("div");
+          rowFr.className = "item-card-horiz";
+
+          var mainFr = document.createElement("div");
+          mainFr.className = "item-main-horiz";
+          mainFr.appendChild(createFruitPreviewCanvas(fr));
+
+          var infoFr = document.createElement("div");
+          infoFr.className = "item-text-horiz";
+          infoFr.innerHTML =
+            "<div class='item-title'>" + fr.name + " (" + fr.colorName + " • +" + fr.basePts + " Puan)</div>" +
+            "<div class='item-desc'>" + fr.rarityLabel + " • Düşük şansla çıkar, çok puan verir.</div>";
+          mainFr.appendChild(infoFr);
+
+          var btnFr = document.createElement("button");
+          btnFr.type = "button";
+          btnFr.className = "action-chip" + (owned ? " claimed" : "");
+          btnFr.textContent = owned ? "Açık" : (fr.shopCost + " Puan");
+          btnFr.disabled = owned || saveData.bankPoints < fr.shopCost;
+
+          (function (fruitObj) {
+            btnFr.onclick = function () {
+              if (saveData.bankPoints < fruitObj.shopCost || saveData.unlockedFruits.indexOf(fruitObj.id) !== -1) return;
+              saveData.bankPoints -= fruitObj.shopCost;
+              saveData.unlockedFruits.push(fruitObj.id);
+              persistSave();
+              sfxBuy();
+              updateHud();
+              renderShopPanel();
+            };
+          })(fr);
+
+          rowFr.appendChild(mainFr);
+          rowFr.appendChild(btnFr);
+          listEl.appendChild(rowFr);
+        }
+      }
+
+      function openPanel(which) {
+        if (gameRunning) {
+          gameRunning = false;
+          pausedForPanel = true;
+        }
+        if (which === "rewards") {
+          renderRewardsPanel();
+          showScreen("rewards-overlay");
+        } else if (which === "shop") {
+          renderShopPanel();
+          showScreen("shop-overlay");
+        }
+      }
+
+      function closePanel() {
+        updateHud();
+        if (pausedForPanel) {
+          pausedForPanel = false;
+          showScreen(null);
+          gameRunning = true;
+          lastTs = 0;
+        } else {
+          showScreen("device-overlay");
+        }
+      }
+
+      function openDevicePicker() {
+        gameRunning = false;
+        pausedForPanel = false;
+        updateHud();
+        showScreen("device-overlay");
+      }
+
+      function startGame(mobileFlag) {
+        isMobileMode = Boolean(mobileFlag);
+        pausedForPanel = false;
+        showScreen(null);
+
+        score = 0;
+        level = 1;
+        timeLeft = getInitialMatchDuration();
+        fruits = [];
+        popups = [];
+        spawnTimer = 0;
+        lastTs = 0;
+
+        var pool = getColorPoolForLevel();
+        var startColor = pool[Math.floor(Math.random() * pool.length)];
+        targetColorName = startColor.colorName;
+        targetColorSwatch = startColor.mid;
+        targetColorLight = startColor.light;
+        targetStreak = 0;
+
+        updateHud();
+        resizeArena();
+        gameRunning = true;
+        sfxGood();
+        spawnFruitWave(true);
+      }
+
+      function retryMatch() {
+        startGame(isMobileMode);
+      }
+
+      function endGame() {
+        gameRunning = false;
+        pausedForPanel = false;
+        var earned = Math.max(0, score);
+        saveData.bankPoints += earned;
+        if (earned > (saveData.bestMatchScore || 0)) saveData.bestMatchScore = earned;
+        if (level > (saveData.maxReachedLevel || 1)) saveData.maxReachedLevel = level;
+        persistSave();
+        updateHud();
+
+        var fs = document.getElementById("final-score");
+        var fb = document.getElementById("final-bank");
+        var fl = document.getElementById("final-level");
+        var fbest = document.getElementById("final-best");
+        if (fs) fs.textContent = earned;
+        if (fb) fb.textContent = saveData.bankPoints;
+        if (fl) fl.textContent = level;
+        if (fbest) fbest.textContent = saveData.bestMatchScore;
+        showScreen("gameover-overlay");
+      }
+
+      function pickWeightedFruit(forceTargetColor) {
+        var avail = getAvailableFruits();
+        var pool = avail;
+        if (forceTargetColor) {
+          var matching = avail.filter(function (f) { return f.colorName === targetColorName; });
+          if (matching.length > 0) pool = matching;
+        }
+        var totalW = 0;
+        for (var i = 0; i < pool.length; i++) totalW += pool[i].spawnWeight || 5;
+        var r = Math.random() * totalW;
+        for (var j = 0; j < pool.length; j++) {
+          r -= pool[j].spawnWeight || 5;
+          if (r <= 0) return pool[j];
+        }
+        return pool[pool.length - 1];
+      }
+
+      function spawnFruitWave(forceTarget) {
+        var chosen = pickWeightedFruit(Boolean(forceTarget));
+        var baseRadius = isMobileMode ? Math.max(25, Math.min(35, viewW * 0.066)) : Math.max(26, Math.min(38, viewW * 0.042));
+        var radius = baseRadius * (0.92 + Math.random() * 0.22);
+        var margin = radius + 16;
+        var x = margin + Math.random() * Math.max(40, viewW - margin * 2);
+        var y = viewH + radius + 6;
+        var vx = (viewW * 0.5 - x) * 0.18 + (Math.random() - 0.5) * (90 + level * 14);
+        var minVy = Math.sqrt(2 * 640 * (viewH * 0.42));
+        var maxVy = Math.sqrt(2 * 640 * (viewH * 0.78));
+        var vy = -(minVy + Math.random() * Math.max(60, maxVy - minVy));
+
+        fruits.push({
+          type: chosen,
+          x: x,
+          y: y,
+          vx: vx,
+          vy: vy,
+          r: radius,
+          rot: (Math.random() - 0.5) * 0.6,
+          vRot: (Math.random() - 0.5) * 4.2
+        });
+      }
+
+      function addPopup(x, y, text, color) {
+        popups.push({ x: x, y: y, vy: -58, text: text, color: color, life: 0.75 });
+      }
+
+      function drawWatermark() {
+        if (!ctx) return;
+        ctx.save();
+        var fontSize = Math.max(30, Math.min(96, Math.floor(viewW * 0.115)));
+        ctx.font = "900 " + fontSize + "px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.translate(viewW * 0.5, viewH * 0.52);
+        ctx.rotate(-0.14);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+        ctx.fillText("KeremAli", 0, 0);
+        ctx.restore();
+      }
+
+      var lastFruitHitStamp = 0;
+      function handlePointerAt(clientX, clientY) {
+        if (!gameRunning || !canvas) return;
+        var now = Date.now();
+        if (now - lastFruitHitStamp < 50) return;
+
+        var rect = canvas.getBoundingClientRect();
+        var px = clientX - rect.left;
+        var py = clientY - rect.top;
+        var hitMult = isMobileMode ? 1.35 : 1.25;
+
+        for (var i = fruits.length - 1; i >= 0; i--) {
+          var f = fruits[i];
+          var dx = px - f.x;
+          var dy = py - f.y;
+          var hitR = f.r * hitMult;
+          if (dx * dx + dy * dy <= hitR * hitR) {
+            lastFruitHitStamp = now;
+            fruits.splice(i, 1);
+            if (f.type.colorName === targetColorName) {
+              var gained = f.type.basePts + (level - 1) * 4 + (saveData.fruitPtsLevel || 0) * 8 + getRewardFruitPtsBonus();
+              score += gained;
+              targetStreak += 1;
+              sfxGood();
+              addPopup(f.x, f.y, "+" + gained, "#4ade80");
+              if (targetStreak >= 3) {
+                level += 1;
+                if (level > (saveData.maxReachedLevel || 1)) {
+                  saveData.maxReachedLevel = level;
+                  persistSave();
+                }
+                sfxLevel();
+                pickNewTargetColor();
+                addPopup(viewW * 0.5, viewH * 0.35, "SEVİYE " + level + "!", "#fde047");
+              } else if (Math.random() < 0.45) {
+                pickNewTargetColor();
+              }
+            } else {
+              score = Math.max(0, score - 5);
+              sfxBad();
+              addPopup(f.x, f.y, "-5", "#f87171");
+            }
+            updateHud();
+            return;
+          }
+        }
+      }
+
+      if (canvas) {
+        canvas.addEventListener("click", function (ev) {
+          if (!gameRunning) return;
+          handlePointerAt(ev.clientX, ev.clientY);
+        });
+        canvas.addEventListener("touchstart", function (ev) {
+          if (!gameRunning) return;
+          var touches = ev.changedTouches || ev.touches;
+          if (!touches || !touches.length) return;
+          for (var t = 0; t < touches.length; t++) {
+            handlePointerAt(touches[t].clientX, touches[t].clientY);
+          }
+        }, { passive: true });
+      }
+
+      window.gameApp = {
+        startGame: startGame,
+        retryMatch: retryMatch,
+        openPanel: openPanel,
+        closePanel: closePanel,
+        openDevicePicker: openDevicePicker,
+        toggleSound: toggleSound
+      };
+
+      function stepLoop(ts) {
+        requestAnimationFrame(stepLoop);
+        if (!lastTs) lastTs = ts;
+        var dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        if (!ctx) return;
+
+        var bgGrad = ctx.createLinearGradient(0, 0, 0, viewH);
+        bgGrad.addColorStop(0, "#17344f");
+        bgGrad.addColorStop(0.7, "#1e495e");
+        bgGrad.addColorStop(1, "#235c54");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        drawWatermark();
+
+        if (gameRunning) {
+          timeLeft -= dt;
+          if (timeLeft <= 0) {
+            timeLeft = 0;
+            updateHud();
+            endGame();
+          } else {
+            var tl = document.getElementById("time-left");
+            if (tl) tl.textContent = Math.ceil(timeLeft) + "s";
+          }
+
+          var spawnInterval = Math.max(0.32, 0.82 - (level - 1) * 0.08);
+          spawnTimer += dt;
+          if (spawnTimer >= spawnInterval) {
+            spawnTimer = 0;
+            var burst = level >= 4 && Math.random() < 0.35 ? 2 : 1;
+            for (var b = 0; b < burst; b++) spawnFruitWave(false);
+          }
+
+          var gravity = 640 + (level - 1) * 65;
+          for (var i = fruits.length - 1; i >= 0; i--) {
+            var f = fruits[i];
+            f.vy += gravity * dt;
+            f.x += f.vx * dt;
+            f.y += f.vy * dt;
+            f.rot += f.vRot * dt;
+
+            if (f.x < f.r + 8) { f.x = f.r + 8; f.vx = Math.abs(f.vx) * 0.7; }
+            else if (f.x > viewW - f.r - 8) { f.x = viewW - f.r - 8; f.vx = -Math.abs(f.vx) * 0.7; }
+
+            if (f.y > viewH + f.r + 30 && f.vy > 0) fruits.splice(i, 1);
+          }
+        }
+
+        for (var k = 0; k < fruits.length; k++) {
+          var fk = fruits[k];
+          drawFruitShapeToContext(ctx, fk.type, fk.x, fk.y, fk.r);
+        }
+
+        for (var p = popups.length - 1; p >= 0; p--) {
+          var pop = popups[p];
+          pop.life -= dt;
+          pop.y += pop.vy * dt;
+          if (pop.life <= 0) { popups.splice(p, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, pop.life / 0.45);
+          ctx.font = "bold " + Math.round(isMobileMode ? 18 : 21) + "px Arial";
+          ctx.textAlign = "center";
+          ctx.fillStyle = pop.color;
+          ctx.fillText(pop.text, pop.x, pop.y);
+          ctx.restore();
+        }
+      }
+
+      updateHud();
+      showScreen("device-overlay");
+      resizeArena();
+      requestAnimationFrame(stepLoop);
+    })();
+  </script>
+</body>
+</html>
