@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Meyve Hedef Avı</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: rgba(134, 239, 172, 0.45);
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(180deg, #1b3b5a 0%, #0e1e30 100%);
+      font-family: Arial, Helvetica, sans-serif;
+      color: #f8fafc;
+    }
+    .app {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(8px, 2vw, 16px);
+      gap: clamp(8px, 1.6vw, 14px);
+    }
+    .hud {
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(6px, 1.2vw, 12px);
+      z-index: 10;
+    }
+    .hud-box {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: clamp(6px, 1.2vw, 10px) clamp(8px, 1.5vw, 14px);
+      text-align: center;
+      min-width: 0;
+    }
+    .hud-label {
+      font-size: clamp(10px, 1.6vw, 12px);
+      color: #94a3b8;
+      letter-spacing: 0.4px;
+    }
+    .hud-val {
+      font-size: clamp(15px, 2.8vw, 22px);
+      font-weight: bold;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .target-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .target-dot {
+      width: clamp(12px, 2vw, 16px);
+      height: clamp(12px, 2vw, 16px);
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      flex-shrink: 0;
+    }
+    .arena-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid rgba(125, 211, 252, 0.25);
+      background: #13293d;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+    #game-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .top-mini-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.88);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: clamp(11px, 1.8vw, 13px);
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 99999;
+      background: rgba(8, 15, 24, 0.94);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: #172738;
+      border: 2px solid #4ade80;
+      border-radius: 18px;
+      padding: clamp(18px, 4vw, 26px);
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    .modal h1 {
+      margin: 0 0 8px;
+      font-size: clamp(20px, 4vw, 26px);
+      color: #ffffff;
+    }
+    .modal p {
+      margin: 0 0 18px;
+      font-size: clamp(12px, 2.2vw, 14px);
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+    .choice-row {
+      display: flex;
+      gap: 12px;
+    }
+    .choice-btn {
+      flex: 1;
+      min-height: 64px;
+      padding: 14px 10px;
+      border-radius: 14px;
+      border: 2px solid #86efac;
+      background: #1e4637;
+      color: #ffffff;
+      font-size: clamp(16px, 3vw, 19px);
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .choice-btn:active {
+      background: #22c55e;
+      color: #052e16;
+    }
+    .retry-btn {
+      width: 100%;
+      min-height: 54px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 2px solid #7dd3fc;
+      background: #0369a1;
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .retry-btn:active {
+      background: #0284c7;
+    }
+    .final-stats {
+      background: rgba(15, 23, 42, 0.75);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      line-height: 1.7;
+      color: #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="hud">
+      <div class="hud-box">
+        <div class="hud-label">HEDEF RENK</div>
+        <div class="hud-val target-pill">
+          <span class="target-dot" id="target-dot"></span>
+          <span id="target-name">-</span>
+        </div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label">SÜRE</div>
+        <div class="hud-val" id="time-left">30s</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label">SEVİYE</div>
+        <div class="hud-val" id="level-val">1</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label">PUAN</div>
+        <div class="hud-val" id="score-val">0</div>
+      </div>
+    </div>
+
+    <div class="arena-wrap" id="arena-wrap">
+      <button type="button" class="top-mini-btn" id="btn-switch-device">Cihaz Seç</button>
+      <canvas id="game-canvas"></canvas>
+    </div>
+  </div>
+
+  <!-- Cihaz Seçim Ekranı -->
+  <div class="overlay" id="device-overlay">
+    <div class="modal">
+      <h1>Meyve Hedef Avı</h1>
+      <p>Yukarıdaki hedef renkteki meyvelere 30 saniye içinde tıkla/dokun. Her seviyede renk ve hız artar!</p>
+      <div class="choice-row">
+        <button type="button" class="choice-btn" id="pick-mobile">Mobil</button>
+        <button type="button" class="choice-btn" id="pick-pc">Bilgisayar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Oyun Bitti / Tekrar Oyna Ekranı -->
+  <div class="overlay" id="gameover-overlay" style="display: none;">
+    <div class="modal">
+      <h1>Süre Doldu!</h1>
+      <div class="final-stats">
+        <div>Toplam Puan: <strong id="final-score">0</strong></div>
+        <div>Ulaşılan Seviye: <strong id="final-level">1</strong></div>
+      </div>
+      <button type="button" class="retry-btn" id="btn-retry">Tekrar Oyna</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var FRUIT_TYPES = [
+        {
+          id: "red",
+          name: "Kırmızı",
+          dark: "#991b1b",
+          mid: "#dc2626",
+          light: "#fca5a5",
+          leaf: "#16a34a",
+          leafDark: "#14532d"
+        },
+        {
+          id: "green",
+          name: "Yeşil",
+          dark: "#166534",
+          mid: "#22c55e",
+          light: "#bbf7d0",
+          leaf: "#15803d",
+          leafDark: "#052e16"
+        },
+        {
+          id: "yellow",
+          name: "Sarı",
+          dark: "#a16207",
+          mid: "#eab308",
+          light: "#fef08a",
+          leaf: "#16a34a",
+          leafDark: "#14532d"
+        },
+        {
+          id: "purple",
+          name: "Mor",
+          dark: "#581c87",
+          mid: "#9333ea",
+          light: "#e9d5ff",
+          leaf: "#22c55e",
+          leafDark: "#14532d"
+        }
+      ];
+
+      var canvas = document.getElementById("game-canvas");
+      var ctx = canvas && canvas.getContext ? canvas.getContext("2d") : null;
+      var arenaWrap = document.getElementById("arena-wrap");
+
+      var deviceOverlay = document.getElementById("device-overlay");
+      var gameoverOverlay = document.getElementById("gameover-overlay");
+
+      var targetDotEl = document.getElementById("target-dot");
+      var targetNameEl = document.getElementById("target-name");
+      var timeLeftEl = document.getElementById("time-left");
+      var levelValEl = document.getElementById("level-val");
+      var scoreValEl = document.getElementById("score-val");
+      var finalScoreEl = document.getElementById("final-score");
+      var finalLevelEl = document.getElementById("final-level");
+
+      var isMobileMode = false;
+      var viewW = 800;
+      var viewH = 500;
+      var dpr = 1;
+
+      var gameRunning = false;
+      var score = 0;
+      var level = 1;
+      var timeLeft = 30;
+      var targetFruit = FRUIT_TYPES[0];
+      var targetStreak = 0;
+
+      var fruits = [];
+      var popups = [];
+      var spawnTimer = 0;
+      var lastTs = 0;
+
+      function hideOverlay(el) {
+        if (!el) return;
+        el.style.setProperty("display", "none", "important");
+        el.style.setProperty("pointer-events", "none", "important");
+      }
+
+      function showOverlay(el) {
+        if (!el) return;
+        el.style.setProperty("display", "flex", "important");
+        el.style.setProperty("pointer-events", "auto", "important");
+      }
+
+      function resizeArena() {
+        try {
+          if (!arenaWrap || !canvas || !ctx) return;
+          var rect = arenaWrap.getBoundingClientRect();
+          var fallbackW = Math.max(260, (window.innerWidth || 360) - 24);
+          var fallbackH = Math.max(220, (window.innerHeight || 640) - 120);
+          viewW = rect.width > 40 ? Math.floor(rect.width) : fallbackW;
+          viewH = rect.height > 40 ? Math.floor(rect.height) : fallbackH;
+          dpr = Math.min(2, window.devicePixelRatio || 1);
+          canvas.width = viewW * dpr;
+          canvas.height = viewH * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        } catch (e) {}
+      }
+
+      window.addEventListener("resize", resizeArena);
+
+      function getActiveColorCount() {
+        if (level === 1) return 2;
+        if (level === 2) return 3;
+        return 4;
+      }
+
+      function pickNewTargetColor() {
+        var pool = FRUIT_TYPES.slice(0, getActiveColorCount());
+        var candidates = pool.filter(function (f) { return f.id !== targetFruit.id; });
+        var list = candidates.length > 0 ? candidates : pool;
+        targetFruit = list[Math.floor(Math.random() * list.length)];
+        targetStreak = 0;
+        updateHud();
+      }
+
+      function updateHud() {
+        if (targetNameEl) targetNameEl.textContent = targetFruit.name;
+        if (targetDotEl) targetDotEl.style.background = targetFruit.mid;
+        if (timeLeftEl) timeLeftEl.textContent = Math.max(0, Math.ceil(timeLeft)) + "s";
+        if (levelValEl) levelValEl.textContent = level;
+        if (scoreValEl) scoreValEl.textContent = score;
+      }
+
+      function startNewGame() {
+        hideOverlay(gameoverOverlay);
+        hideOverlay(deviceOverlay);
+
+        score = 0;
+        level = 1;
+        timeLeft = 30;
+        fruits = [];
+        popups = [];
+        spawnTimer = 0;
+        lastTs = 0;
+        targetFruit = FRUIT_TYPES[Math.floor(Math.random() * 2)];
+        targetStreak = 0;
+        updateHud();
+        resizeArena();
+        gameRunning = true;
+        spawnFruitWave(true);
+      }
+
+      function endGame() {
+        gameRunning = false;
+        if (finalScoreEl) finalScoreEl.textContent = score;
+        if (finalLevelEl) finalLevelEl.textContent = level;
+        showOverlay(gameoverOverlay);
+      }
+
+      function spawnFruitWave(forceTarget) {
+        var pool = FRUIT_TYPES.slice(0, getActiveColorCount());
+        var type = forceTarget
+          ? targetFruit
+          : pool[Math.floor(Math.random() * pool.length)];
+
+        if (!forceTarget && Math.random() < 0.34) {
+          type = targetFruit;
+        }
+
+        var baseRadius = isMobileMode
+          ? Math.max(25, Math.min(35, viewW * 0.066))
+          : Math.max(26, Math.min(38, viewW * 0.042));
+
+        var radius = baseRadius * (0.9 + Math.random() * 0.22);
+        var margin = radius + 16;
+        var x = margin + Math.random() * Math.max(40, viewW - margin * 2);
+        var y = viewH + radius + 6;
+
+        var centerPull = (viewW * 0.5 - x) * 0.18;
+        var vx = centerPull + (Math.random() - 0.5) * (90 + level * 14);
+
+        var minVy = Math.sqrt(2 * 640 * (viewH * 0.42));
+        var maxVy = Math.sqrt(2 * 640 * (viewH * 0.78));
+        var vy = -(minVy + Math.random() * Math.max(60, maxVy - minVy));
+
+        fruits.push({
+          type: type,
+          x: x,
+          y: y,
+          vx: vx,
+          vy: vy,
+          r: radius,
+          rot: (Math.random() - 0.5) * 0.6,
+          vRot: (Math.random() - 0.5) * 4.2,
+          seed: Math.random() * 100
+        });
+      }
+
+      function addPopup(x, y, text, color) {
+        popups.push({
+          x: x,
+          y: y,
+          vy: -58,
+          text: text,
+          color: color,
+          life: 0.75
+        });
+      }
+
+      function drawDetailedFruit(f) {
+        if (!ctx) return;
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.rot);
+
+        var r = f.r;
+        var t = f.type;
+
+        ctx.fillStyle = "rgba(0, 0, 0, 0.24)";
+        ctx.beginPath();
+        ctx.ellipse(0, r * 0.14, r * 0.96, r * 0.88, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        var grad = ctx.createRadialGradient(-r * 0.32, -r * 0.32, r * 0.12, 0, 0, r * 1.05);
+        grad.addColorStop(0, t.light);
+        grad.addColorStop(0.45, t.mid);
+        grad.addColorStop(1, t.dark);
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 0.78);
+        ctx.bezierCurveTo(r * 0.92, -r * 0.95, r * 1.12, r * 0.15, r * 0.65, r * 0.78);
+        ctx.bezierCurveTo(r * 0.28, r * 1.04, -r * 0.28, r * 1.04, -r * 0.65, r * 0.78);
+        ctx.bezierCurveTo(-r * 1.12, r * 0.15, -r * 0.92, -r * 0.95, 0, -r * 0.78);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+        ctx.lineWidth = Math.max(1.2, r * 0.045);
+        ctx.beginPath();
+        ctx.arc(-r * 0.12, -r * 0.05, r * 0.62, -2.3, -1.1);
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(255, 255, 255, 0.48)";
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.36, -r * 0.34, r * 0.22, r * 0.11, -0.55, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#5c3a21";
+        ctx.lineWidth = Math.max(2, r * 0.09);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 0.74);
+        ctx.quadraticCurveTo(r * 0.06, -r * 1.08, r * 0.18, -r * 1.18);
+        ctx.stroke();
+
+        ctx.fillStyle = t.leaf;
+        ctx.beginPath();
+        ctx.ellipse(r * 0.34, -r * 0.96, r * 0.34, r * 0.16, -0.35, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = t.leafDark;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function handlePointerAt(clientX, clientY) {
+        if (!gameRunning || !canvas) return;
+        var rect = canvas.getBoundingClientRect();
+        var px = clientX - rect.left;
+        var py = clientY - rect.top;
+
+        for (var i = fruits.length - 1; i >= 0; i--) {
+          var f = fruits[i];
+          var dx = px - f.x;
+          var dy = py - f.y;
+          var hitR = f.r * (isMobileMode ? 1.32 : 1.22);
+          if (dx * dx + dy * dy <= hitR * hitR) {
+            fruits.splice(i, 1);
+
+            if (f.type.id === targetFruit.id) {
+              var gained = 10 + (level - 1) * 5;
+              score += gained;
+              targetStreak += 1;
+              addPopup(f.x, f.y, "+" + gained, "#4ade80");
+
+              if (targetStreak >= 3) {
+                level += 1;
+                pickNewTargetColor();
+                addPopup(viewW * 0.5, viewH * 0.35, "SEVİYE " + level + "!", "#fde047");
+              } else if (Math.random() < 0.45) {
+                pickNewTargetColor();
+              }
+            } else {
+              score = Math.max(0, score - 5);
+              addPopup(f.x, f.y, "-5", "#f87171");
+            }
+            updateHud();
+            return;
+          }
+        }
+      }
+
+      if (canvas) {
+        canvas.addEventListener("mousedown", function (ev) {
+          if (!gameRunning || isMobileMode) return;
+          handlePointerAt(ev.clientX, ev.clientY);
+        });
+
+        canvas.addEventListener("touchstart", function (ev) {
+          if (!gameRunning || !isMobileMode) return;
+          var touches = ev.changedTouches || ev.touches;
+          if (!touches || !touches.length) return;
+          for (var t = 0; t < touches.length; t++) {
+            handlePointerAt(touches[t].clientX, touches[t].clientY);
+          }
+        }, { passive: true });
+      }
+
+      function stepLoop(ts) {
+        requestAnimationFrame(stepLoop);
+        if (!lastTs) lastTs = ts;
+        var dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        if (!ctx) return;
+
+        var bgGrad = ctx.createLinearGradient(0, 0, 0, viewH);
+        bgGrad.addColorStop(0, "#17344f");
+        bgGrad.addColorStop(0.7, "#1e495e");
+        bgGrad.addColorStop(1, "#235c54");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.05)";
+        ctx.lineWidth = 1;
+        for (var gy = 60; gy < viewH; gy += 64) {
+          ctx.beginPath();
+          ctx.moveTo(0, gy);
+          ctx.lineTo(viewW, gy);
+          ctx.stroke();
+        }
+
+        if (gameRunning) {
+          timeLeft -= dt;
+          if (timeLeft <= 0) {
+            timeLeft = 0;
+            updateHud();
+            endGame();
+          } else if (timeLeftEl) {
+            timeLeftEl.textContent = Math.ceil(timeLeft) + "s";
+          }
+
+          var spawnInterval = Math.max(0.32, 0.82 - (level - 1) * 0.08);
+          spawnTimer += dt;
+          if (spawnTimer >= spawnInterval) {
+            spawnTimer = 0;
+            var burst = level >= 4 && Math.random() < 0.35 ? 2 : 1;
+            for (var b = 0; b < burst; b++) {
+              spawnFruitWave(false);
+            }
+          }
+
+          var gravity = 640 + (level - 1) * 65;
+          for (var i = fruits.length - 1; i >= 0; i--) {
+            var f = fruits[i];
+            f.vy += gravity * dt;
+            f.x += f.vx * dt;
+            f.y += f.vy * dt;
+            f.rot += f.vRot * dt;
+
+            if (f.x < f.r + 8) {
+              f.x = f.r + 8;
+              f.vx = Math.abs(f.vx) * 0.7;
+            } else if (f.x > viewW - f.r - 8) {
+              f.x = viewW - f.r - 8;
+              f.vx = -Math.abs(f.vx) * 0.7;
+            }
+
+            if (f.y > viewH + f.r + 30 && f.vy > 0) {
+              fruits.splice(i, 1);
+            }
+          }
+        }
+
+        for (var k = 0; k < fruits.length; k++) {
+          drawDetailedFruit(fruits[k]);
+        }
+
+        for (var p = popups.length - 1; p >= 0; p--) {
+          var pop = popups[p];
+          pop.life -= dt;
+          pop.y += pop.vy * dt;
+          if (pop.life <= 0) {
+            popups.splice(p, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, pop.life / 0.45);
+          ctx.font = "bold " + Math.round(isMobileMode ? 17 : 20) + "px Arial";
+          ctx.textAlign = "center";
+          ctx.fillStyle = pop.color;
+          ctx.fillText(pop.text, pop.x, pop.y);
+          ctx.restore();
+        }
+      }
+
+      var lastMobileStartTs = 0;
+      function launchMobileGame() {
+        var now = Date.now();
+        if (now - lastMobileStartTs < 250) return;
+        lastMobileStartTs = now;
+        isMobileMode = true;
+        startNewGame();
+      }
+
+      document.addEventListener("touchstart", function (ev) {
+        var target = ev.target && ev.target.closest ? ev.target.closest("#pick-mobile") : null;
+        if (target) {
+          launchMobileGame();
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchend", function (ev) {
+        var target = ev.target && ev.target.closest ? ev.target.closest("#pick-mobile") : null;
+        if (target) {
+          launchMobileGame();
+        }
+      }, { passive: true });
+
+      document.addEventListener("click", function (ev) {
+        var t = ev.target;
+        if (!t || !t.closest) return;
+        if (t.closest("#pick-mobile")) {
+          launchMobileGame();
+        } else if (t.closest("#pick-pc")) {
+          isMobileMode = false;
+          startNewGame();
+        } else if (t.closest("#btn-switch-device")) {
+          gameRunning = false;
+          showOverlay(deviceOverlay);
+        } else if (t.closest("#btn-retry")) {
+          startNewGame();
+        }
+      });
+
+      document.addEventListener("touchend", function (ev) {
+        var t = ev.target;
+        if (!t || !t.closest) return;
+        if (t.closest("#btn-switch-device")) {
+          gameRunning = false;
+          showOverlay(deviceOverlay);
+        } else if (t.closest("#btn-retry")) {
+          startNewGame();
+        }
+      }, { passive: true });
+
+      resizeArena();
+      requestAnimationFrame(stepLoop);
+    })();
+  </script>
+</body>
+</html>
